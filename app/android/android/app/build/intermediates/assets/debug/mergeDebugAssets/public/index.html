@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HyperRig</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">M-VAVE TANK-MINI</p>
+        <h1>HyperRig</h1>
+      </div>
+      <span id="connectionPill" class="pill offline">Desconectado</span>
+    </header>
+
+    <section class="panel connection-panel">
+      <div class="section-heading"><div><p class="eyebrow">TRANSPORTE</p><h2>Conectar pedal</h2></div><span id="bluetoothState" class="muted">Bluetooth</span></div>
+      <p id="statusText" class="status">Ative o Bluetooth e procure um pedal HyperRig.</p>
+      <div class="actions"><button id="scanButton" class="button primary">Procurar pedal</button><button id="disconnectButton" class="button ghost" disabled>Desconectar</button></div>
+      <div id="deviceList" class="device-list" aria-live="polite"></div>
+    </section>
+
+    <section id="editor" class="editor" hidden>
+      <div class="metric-grid">
+        <div class="metric"><span>Preset</span><strong id="presetValue">—</strong><small id="presetName">Estado não lido</small></div>
+        <div class="metric"><span>Cena</span><strong id="sceneValue">—</strong><small>1 a 8</small></div>
+        <div class="metric"><span>Andamento</span><strong id="tempoValue">—</strong><small>BPM</small></div>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">CONTROLE RÁPIDO</p><h2>Performance</h2></div></div>
+        <div class="control-grid">
+          <button class="control" data-command="bypass"><span>Bypass</span><b id="bypassState">OFF</b></button>
+          <button class="control" data-command="tuner"><span>Afinador</span><b id="tunerState">OFF</b></button>
+          <button class="control" data-command="amp"><span>Amplificador</span><b id="ampState">OFF</b></button>
+          <button class="control tap" data-command="tap"><span>Tap tempo</span><b>TAP</b></button>
+        </div>
+        <div class="row-control"><label for="volume">Volume</label><output id="volumeValue">0%</output><input id="volume" type="range" min="0" max="127" value="100" /></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PRESETS E CENAS</p><h2>Selecionar</h2></div></div>
+        <div class="preset-actions"><button id="previousPreset" class="button ghost">Preset anterior</button><button id="nextPreset" class="button secondary">Próximo preset</button></div>
+        <div id="sceneGrid" class="scene-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">CADEIA</p><h2>Blocos de efeitos</h2></div><span class="muted">CC 102–117</span></div>
+        <div id="blockGrid" class="block-grid"></div>
+      </section>
+    </section>
+
+    <footer><span>BLE-MIDI • sem firmware nesta versão</span><span id="lastMessage"></span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

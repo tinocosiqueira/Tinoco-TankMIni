@@ -1,0 +1,2 @@
+#!/bin/sh
+exec env QEMU_LD_PREFIX=/usr/x86_64-linux-gnu /usr/bin/qemu-x86_64-static "/home/ubuntu/projects/fm1-075d600c/hyperrig/tools/vendor/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang.native" "$@"
