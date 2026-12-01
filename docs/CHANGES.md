@@ -1,0 +1,150 @@
+# Changes
+
+What is new in each release of HyperRig for the TANK-MINI. To update a pedal that has an older
+HyperRig, start the new program and connect the pedal: it offers **Update now**, and the presets
+stay ([installation guide](../INSTALLATION.md#update)).
+
+## 0.9.1
+- **Persisted preset and scene colours:** the editor can set these independently and the pedal stores them with the preset data.
+- **Clean Pedal Platform (External):** a separate preset for external wah/drive/compressor pedals, while the original factory Clean preset remains unchanged.
+- **Named amp starting points:** Twin 65, JTM45, JCM800, JCM900 and JCM2000 DSL profiles reuse the three native amp IDs; these are parameter presets, not new amp algorithms or validated emulations.
+
+## 0.9.0
+
+- **Guitar profiles.** Up to four, in a window of their own: **GUITAR** in the main row, with the name of the one in use. For
+  each guitar an offset of the input, measured, a low cut and an input gate, for every preset; a profile in use brings each
+  guitar to the one your presets were made with. **Next guitar** steps through them from a pair of switches, a tile of the
+  stage view or MIDI ([manual](MANUAL.md#guitars)).
+- **USB audio.** The pedal as a sound card over the USB cable, two channels at 48 kHz: its sound as an input of a computer or
+  a phone, to record it, and what the computer plays out of the pedal, beside its own sound, to play along. Settings, **USB
+  audio** ([manual](MANUAL.md#usb-audio)).
+- **Fixed:** preset names in the stage view could become too small when the computer's reduced-motion preference was enabled.
+- **Fixed:** disconnecting during a background meter read no longer produces an unhandled connection error; replies from an
+  earlier connection are ignored.
+
+## 0.8.0
+
+- **Ambience**, a new block (Reverb): a small room that takes about half of what the lightest of the other reverbs takes, so
+  it fits beside a drive, a delay and a modulation ([manual](MANUAL.md#ambience)).
+- **Dual Delay**, a new block (Delay): two repeats, the first at a part of the time of the second, as a dotted eighth and a
+  quarter; while you play they go down, and they come up when you rest; with Sync the time follows the tap tempo
+  ([manual](MANUAL.md#dual-delay)).
+- **MIDI over Bluetooth:** the pedal is a Bluetooth MIDI device too. A wireless controller, or a MIDI app on a phone, a
+  tablet or a computer, pairs with it in the minute after A and B were held, and plays it with the same messages as
+  the cable, both ways. A controller that asks to pair each time it connects is let in again by itself, to play the
+  pedal only ([manual](MANUAL.md#midi-over-bluetooth)).
+- **The stage view's rows are yours:** each row shows the switches, the bank, a setlist of up to eight presets, every
+  scene of the preset, up to eight tiles of your own (a scene, a preset, tap tempo, a block, the tuner, the amp…), or
+  nothing. **Rows** sets them up, and Save to pedal keeps them on the pedal ([manual](MANUAL.md#stage-view)).
+- **The editor by itself:** each release has `HyperRig-<version>-editor.zip`, the editor's checked bundle, byte for byte
+  the one in the program, which the builder of the Android editor takes
+  ([issue #2](https://github.com/danmigdev/hyperrig/issues/2)).
+
+## 0.7.0
+
+- **Stage view for two metres:** large tiles in two rows that follow the layout of the switches, the bank's presets
+  below, the near view for setting up, and **Quick EQ**: the global EQ and the high-pass as large sliders
+  ([manual](MANUAL.md#stage-view)).
+- **On while held:** the hold of a footswitch can turn a block on for as long as it is held
+  ([manual](MANUAL.md#footswitches)).
+- **A ramp can switch its block on** when it starts, and off when it is back.
+- **Two switches together in Custom:** A+B and B+C can each have a tap and a hold of their own,
+  so block switches and preset or bank steps live side by side ([manual](MANUAL.md#footswitches)).
+- **MIDI both ways.** What a message changed is sent out as well, so a controller's lights follow
+  the pedal, and the whole state goes out when the pedal connects ([manual](MANUAL.md#midi)).
+- **Your own MIDI messages:** up to 24 messages of your controller, each to an action of the pedal,
+  learnt by pressing them; what they act on is sent back ([manual](MANUAL.md#midi)).
+- **Typed values:** a click on the value under a knob lets you type it; Shift with the arrows or
+  the wheel moves a knob by its finest step.
+- **Undo and redo** of what you change in a preset, a step at a time (Ctrl+Z, Ctrl+Y).
+- **Beside the scenes**, the editor marks only a pedal that is bypassed or in live mode; what A, B
+  and C do (Stomp, Scenes, Custom) is in Footswitches.
+- **Custom is always in Footswitches**: it starts from what the switches do, and after Stomp or
+  Scenes it brings your own actions back.
+- **Copies of your presets** on the computer, the last five versions of each, made while the pedal
+  is connected by the cable without a sound; Settings, **Earlier versions…** puts one back.
+- **Ten banks.** Presets 11A and 11B keep HyperRig's own settings now (the new ones of this
+  version and later). What was in 11A and 11B is moved, the first time the settings are saved
+  (Save to pedal), into the first free slots, with its name and scenes. With no free slot,
+  nothing is written over: free one, then Save to pedal again. MIDI's program changes are 1 to
+  30. A backup with presets in 11A or 11B says so when it is restored: load those from the file
+  into another slot.
+- **Fixed:** saving the colour of a preset's light was refused; the names of the scenes were lost
+  when the pedal gave an empty answer; the state shown was not refreshed while the levels came in.
+  With the builder of the Android editor, for the apps to come. Thanks to Yuri Rangel
+  ([pull request #1](https://github.com/danmigdev/hyperrig/pull/1)).
+
+## 0.6.0
+
+- **Ramp while held.** The hold of a footswitch can move a knob of a block while it is held, and
+  back when it is let go, each in its own time: a tremolo that speeds up while you stand on the
+  switch, a delay that swells, a drive that grows. In Footswitches, the hold of A, B or C
+  ([manual](MANUAL.md#footswitches)).
+- **Pitch Glide**, a new block: one voice whose pitch slides to an interval, up to two octaves up
+  or down, and back, as its Bend moves; moved by a footswitch, by MIDI, or by hand
+  ([manual](MANUAL.md#pitch-glide)).
+- **Ramp on/off** for the tap of a footswitch: one press goes there, the next comes back. A ramp
+  while held starts at once when the switch's tap and double press do nothing.
+- **Patchstorage's list** can be sorted by the newest, the most downloaded or the most liked.
+- **More room for HyperRig on a pedal with 011.** The first update to 0.6.0 goes once through the
+  original firmware, by itself; the presets, captures and IRs stay
+  ([installer](INSTALLER.md#the-room-of-011-once-through-the-original)).
+
+## 0.5.0
+
+- **Editing over Bluetooth.** The program connects to the pedal without the cable: **Connect via
+  Bluetooth**, also in the menu of the connection. A computer that was connected once with the cable
+  edits at once; another one is let in by holding A and B on the pedal for three seconds and pressing
+  **Unlock editing** within a minute. Level volumes and updates still need the cable
+  ([manual](MANUAL.md#bluetooth)).
+- The pedal ends a Bluetooth link on which nothing came for 90 seconds, and when the editor
+  disconnects, so that a computer that keeps the link does not hold the pedal.
+- The lights stop pulsing blue as soon as the device that came is let in.
+- While it connects over Bluetooth the program says so, with each new try; a lost link is reconnected
+  by itself; and the program starts the way it was connected last.
+- **Let another device in** and **Forget phones and computers…** in the menu of the connection reach
+  the pedal.
+
+## 0.4.0
+
+- **A capture for each scene.** In the amp's panel, **Capture for** says **All scenes** or **This
+  scene**; preset files and backups keep it. An older HyperRig shows the place as empty.
+- **Another capture, a shorter gap.** A scene or a preset that brings another capture no longer
+  pauses the whole sound: the amp fades out and in again, and the cab, delays and reverbs ring on.
+  A preset whose cab has an IR of its own loads with a shorter pause.
+- **Two new effects:** **Ensemble** (Modulation), three slightly detuned voices as in the string
+  machines of the seventies, and **Vintage Delay** (Delay), repeats that grow darker and softer.
+- **Presets to start with.** After HyperRig's first install, on a pedal that has none, the editor
+  puts **Clean**, **Crunch** and **Lead** in 1A to 1C, with HyperRig's own cab. They are in the
+  program's folder `presets` too.
+- **Browse Patchstorage** has Patchstorage's logo.
+- **Bluetooth.** A phone that connects no longer makes the pedal restart, and the radio is tuned with
+  the pedal's own values: before, a computer's Bluetooth could not reach the pedal at all. The
+  pedal's Bluetooth address is now a valid one, so it shows once under a new name. Editing over
+  Bluetooth comes in a later version; until then the editor does not offer it.
+
+## 0.3.0
+
+- **Cab: Low cut and High cut.** Low cut takes the boom away, High cut the fizz. They can be turned
+  while you play, without a pause in the sound; each takes some 3 % of the CPU while it is on. An
+  older HyperRig plays such a preset without them.
+- **A cab for each scene.** A scene can have a cab of its own; preset files and backups keep it.
+  When there is no memory for two cabs at once, the new one takes the place of the old one.
+- **Backup and restore of the whole pedal**, in Settings: the presets, the captures and cabs with
+  their slots, and the settings, in one file. A restore puts back what you tick.
+- **CPU overload.** When the pedal runs out of time it eases a block or switches it off by itself;
+  the editor says which, and **Turn it on** switches it on again.
+- **Browse Patchstorage:** presets that other players share, heard on the pedal without saving
+  them, or saved as a file.
+- **The tuner** opens beside heavy presets when the memory it needs is there only in pieces; when
+  there is really none, the editor says so.
+- **The harmonizer** moves a power chord at the interval of its root, and follows the reference of
+  the tuner.
+- **The battery** is shown in the editor.
+- **Level volumes** says which presets it could not measure.
+- **The editor** connects again by itself when the pedal is switched off and on, and its top bar
+  fits narrow windows.
+
+## 0.2.1
+
+The first release.
