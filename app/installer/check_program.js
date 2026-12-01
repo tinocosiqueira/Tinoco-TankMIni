@@ -283,7 +283,7 @@ function stockFlash(unit) {
     steps.copy = copies[0];
     await run.press("home");
     await run.until("!!document.querySelector('#actions button[data-act=restore]')", "restoring is offered");
-    assert.deepEqual((await run.state()).actions, ["editor", "restore"]);
+    assert.deepEqual((await run.state()).actions, STANDALONE_ONLY ? ["restore"] : ["editor", "restore"]);
     await run.press("restore");
     await run.answer();
     await run.title("The original is back", 120);
