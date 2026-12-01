@@ -327,14 +327,21 @@ function stockFlash(unit) {
       if (w > 640) await run.layout(`${w} by ${h}`);
       await run.picture(`8-${w}`);
     }
-    await run.press("editor-first");      // finished from the loader: the editor is asked for the presets to start with
-    await run.until("location.href.startsWith('hyperrig://editor/tank-mini.html?first=1')", "the editor, after a first install");
-    await run.until("!!document.getElementById('hrFirmware') && !!document.querySelector('#miniPortStatus .hrinst')", "the ways back to the installer");
-    /* the way in the settings; the bar has no button for it */
-    await run.until("!!document.getElementById('hrFirmware') && !document.getElementById('hrFwBtn')", "the Firmware part of the settings");
-    await run.page.evaluate("document.querySelector('#hrFirmware button').click()");
-    await run.until(`location.href === ${JSON.stringify(INSTALL)}`, "the installer again");
-    steps.editor = "to the editor and back";
+    if (STANDALONE_ONLY) {
+      const state = await run.state();
+      assert.deepEqual(state.actions, ["home"]);
+      assert.ok(!state.text.includes("Open the editor"), "the standalone app must not offer the omitted editor");
+      steps.editor = "not bundled or offered in standalone mode";
+    } else {
+      await run.press("editor-first");      // finished from the loader: the editor is asked for the presets to start with
+      await run.until("location.href.startsWith('hyperrig://editor/tank-mini.html?first=1')", "the editor, after a first install");
+      await run.until("!!document.getElementById('hrFirmware') && !!document.querySelector('#miniPortStatus .hrinst')", "the ways back to the installer");
+      /* the way in the settings; the bar has no button for it */
+      await run.until("!!document.getElementById('hrFirmware') && !document.getElementById('hrFwBtn')", "the Firmware part of the settings");
+      await run.page.evaluate("document.querySelector('#hrFirmware button').click()");
+      await run.until(`location.href === ${JSON.stringify(INSTALL)}`, "the installer again");
+      steps.editor = "to the editor and back";
+    }
     assert.deepEqual(run.errors, []);
     await run.close();
 
