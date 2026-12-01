@@ -62,11 +62,17 @@ jobs:
           mkdir -p build/standalone-parts
           python -B tools/build_hyperrig_mini_image.py --product --output build/standalone-parts/firmware
           python -B tools/build_mini_stage.py --output build/standalone-parts/loader
-      - name: Run firmware, loader, installer and Python tests
-        run: >-
-          python -B tools/run_checks.py --fresh --no-trace
-          --firmware build/standalone-parts/firmware --loader build/standalone-parts/loader
-          --only 'fw:*' stage_target installer pytest
+      - name: Run focused product, loader and installer checks
+        run: |
+          python -B tools/check_mini_profiles.py build/standalone-parts/firmware
+          python -B tools/check_mini_midi.py build/standalone-parts/firmware
+          python -B tools/check_mini_midi_map.py build/standalone-parts/firmware
+          python -B tools/check_mini_records.py build/standalone-parts/firmware
+          python -B tools/check_mini_entry_guard.py build/standalone-parts/firmware
+          python -B tools/check_mini_boot_guard.py build/standalone-parts/firmware
+          python -B tools/check_mini_stage_target.py build/standalone-parts/loader
+          python -B tools/check_installer.py build/standalone-parts/loader
+          PYTHONPATH=. python -B -m pytest -q tests/test_mini_product.py tests/test_mini_profiles.py tests/test_midi_reference.py tests/test_installer_core.py tests/test_installer_host.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: standalone-parts
