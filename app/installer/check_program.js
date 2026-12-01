@@ -12,6 +12,7 @@ const W = require("./wire.js"), F = require("./flash.js"), V = require("./views.
 const { Engine, SimulatedPedal } = require("./simulated_pedal.js");
 
 const [PROGRAM, ENGINE, LOADER, OUTPUT] = process.argv.slice(2);
+const STANDALONE_ONLY = process.argv.includes("--standalone-only");
 const INSTALL = "hyperrig://installer/index.html";
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
@@ -154,6 +155,8 @@ const LOCKS = `(async () => {
   const out = {}, no = async (name, f) => { try { const v = await f(); out[name] = "done " + String(v).slice(0, 40); } catch (e) { out[name] = "refused"; } };
   out.node = [typeof require, typeof process, typeof module].join();
   out.secure = isSecureContext; out.origin = origin;
+  out.standalone = window.HYPERRIG_INSTALLER_ONLY === true;
+  out.editorButtonHidden = document.getElementById("editorBtn").hidden;
   await no("https", () => fetch("https://github.com/"));
   await no("the editor's files", () => fetch("hyperrig://editor/tank-mini.html"));
   await no("eval", () => (0, eval)("1"));
@@ -220,6 +223,8 @@ function stockFlash(unit) {
     await run.title(V.TROUBLE.busy[0]);                              // MIDI is refused with --no-pedal
     const locks = await run.page.evaluate(LOCKS);
     assert.deepEqual([locks.node, locks.secure, locks.origin], ["undefined,undefined,undefined", true, "hyperrig://installer"]);
+    assert.equal(locks.standalone, STANDALONE_ONLY, "the installer page's package mode");
+    assert.equal(locks.editorButtonHidden, STANDALONE_ONLY, "editor navigation is hidden only in the standalone package");
     for (const k of ["https", "the editor's files", "eval", "inline script", "midi", "camera", "clipboard", "hid"]) assert.equal(locks[k], "refused", k);
     assert.deepEqual([locks.ports, locks.window], [0, true]);
     assert.ok(locks.outside.every(s => s >= 400 || s === 0), JSON.stringify(locks.outside));

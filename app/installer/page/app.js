@@ -3,12 +3,16 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
+  const INSTALLER_ONLY = window.HYPERRIG_INSTALLER_ONLY === true;
   const EDITOR = "hyperrig://editor/tank-mini.html";
   let view = null, asking = null, installer = null;
 
   /* ---- the screen ---- */
   function act(name) {
-    if (name === "editor" || name === "editor-first") { location.href = EDITOR + (name === "editor-first" ? "?first=1" : ""); return; }    // first: the presets to start with
+    if (name === "editor" || name === "editor-first") {
+      if (!INSTALLER_ONLY) location.href = EDITOR + (name === "editor-first" ? "?first=1" : "");
+      return;
+    }    // first: the presets to start with
     if (!installer) return;
     // Pressed: the screen's buttons are off at once, until the screen of what comes of it; the core may first talk to the pedal for a while.
     const buttons = enabled => document.querySelectorAll("#actions button").forEach(b => { b.disabled = !enabled; });
@@ -56,7 +60,8 @@
     }
     if (!before || JSON.stringify(before.actions) !== JSON.stringify(v.actions)) {
       if ($("ask").open) $("ask").close();
-      $("actions").replaceChildren(...(v.actions || []).map((a, i) => button(a, i === 0)));
+      const actions = INSTALLER_ONLY ? (v.actions || []).filter(a => a.id !== "editor" && a.id !== "editor-first") : (v.actions || []);
+      $("actions").replaceChildren(...actions.map((a, i) => button(a, i === 0)));
     }
   }
   function details(open) { $("details").hidden = !open; $("detailsBtn").setAttribute("aria-expanded", String(open)); }
@@ -64,7 +69,8 @@
   $("detailsX").onclick = () => details(false);
   $("copyBtn").onclick = () => navigator.clipboard.writeText($("log").textContent);
   $("folderBtn").onclick = () => fetch("store/open", { method: "POST" });
-  $("editorBtn").onclick = () => { if (!installer || !installer.busy) location.href = EDITOR; };
+  $("editorBtn").hidden = INSTALLER_ONLY;
+  $("editorBtn").onclick = () => { if (!INSTALLER_ONLY && (!installer || !installer.busy)) location.href = EDITOR; };
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("ask").open) details(false); });
   addEventListener("beforeunload", e => { if (installer && installer.busy) e.preventDefault(); });
 

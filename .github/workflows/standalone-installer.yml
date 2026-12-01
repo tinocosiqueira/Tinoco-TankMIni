@@ -1,0 +1,89 @@
+name: Build standalone HyperRig-derived TANK-MINI installer
+
+# This target does not fetch the sealed editor-base ZIP and does not publish a GitHub Release.
+# It builds the firmware/loader from source, packages the installer-only Electron app, and runs simulator checks.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standalone-installer-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+
+jobs:
+  source:
+    if: github.ref == 'refs/heads/manus/hyperrig-tank-mini-custom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned source-check dependencies
+        run: python -m pip install --disable-pip-version-check pyelftools==0.33 pytest==9.1.1 numpy==2.4.2
+      - name: Fetch pinned toolchain and bootloader sources, without editor or Electron
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/build_product_release.py fetch --no-electron --no-editor-base
+      - name: Build product firmware area and loader from source
+        run: |
+          mkdir -p build/standalone-parts
+          python -B tools/build_hyperrig_mini_image.py --product --output build/standalone-parts/firmware
+          python -B tools/build_mini_stage.py --output build/standalone-parts/loader
+      - name: Run firmware, loader, installer and Python tests
+        run: >-
+          python -B tools/run_checks.py --fresh --no-trace
+          --firmware build/standalone-parts/firmware --loader build/standalone-parts/loader
+          --only 'fw:*' stage_target installer pytest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: standalone-parts
+          path: build/standalone-parts
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    needs: source
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: standalone-parts
+          path: build/standalone-parts
+      - name: Install pinned desktop build dependencies
+        run: python -m pip install --disable-pip-version-check pyelftools==0.33 pillow==12.1.0 pefile==2024.8.26
+      - name: Fetch the pinned Electron runtime only
+        run: python -c "from tools.build_product_release import fetch_electron; print(fetch_electron())"
+      - name: Build and verify standalone installer ZIP
+        run: >-
+          python -B tools/build_desktop_installer.py
+          --firmware build/standalone-parts/firmware --loader build/standalone-parts/loader
+          --output build/standalone-installer --zip
+      - name: Simulate the complete install, update and restore through the packaged app
+        run: >-
+          python -B tools/check_desktop_installer_standalone.py
+          --program build/standalone-installer --loader build/standalone-parts/loader
+          --output build/check-standalone
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: HyperRig-TANK-MINI-Installer-${{ github.sha }}
+          path: build/standalone-installer/*
+          if-no-files-found: error
+          retention-days: 30

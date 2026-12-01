@@ -82,6 +82,38 @@ installation that another computer began.
 
 What they do not show: the real USB controllers, Windows' MIDI, timing, the flash chip itself.
 
+## Standalone Windows installer (without the sealed editor base)
+
+The branch `manus/hyperrig-tank-mini-custom` also has a separate Windows x64 installer target. It reuses the checked installer
+page, the product firmware area, the loader, the local backup store and the pinned Electron runtime. It does not contain the
+editor and does not require `HyperRig-MINI-v4-inputs-02.zip`. Its package, executable and About dialog identify it as a
+community installer derived from HyperRig, with the upstream project URL and base source revision recorded in the package
+manifest. It is not an official M-VAVE tool.
+
+Run the firmware/loader commands on x86-64 Linux, then transfer their output directories to Windows x64 for desktop packaging
+and the full simulated app check. The manual GitHub Actions workflow does both stages. The source-build inputs are fetched
+without the editor base, then firmware and loader are built independently:
+
+```sh
+python tools/build_product_release.py fetch --no-electron --no-editor-base
+mkdir -p build/standalone-parts
+python -B tools/build_hyperrig_mini_image.py --product --output build/standalone-parts/firmware
+python -B tools/build_mini_stage.py --output build/standalone-parts/loader
+python -c "from tools.build_product_release import fetch_electron; print(fetch_electron())"
+python -B tools/build_desktop_installer.py --firmware build/standalone-parts/firmware --loader build/standalone-parts/loader --output build/standalone-installer --zip
+```
+
+The desktop packaging step and full simulated device-flow check run on Windows x64. The manual workflow
+`.github/workflows/standalone-installer.yml` builds and tests this path without fetching the sealed ZIP; its downloadable
+Actions artifact is retained temporarily and is not a published release. The relevant package checks are
+`tools/build_desktop_installer.py --check build/standalone-installer` and
+`tools/check_desktop_installer_standalone.py --program build/standalone-installer --loader build/standalone-parts/loader --output build/check-standalone`.
+
+This remains a separate installer design, not an M-UPGRADE `.fwsc` repack. The firmware `.app-area.bin` is a raw flash-region
+image and is never presented as a file to flash directly. The standalone program uses the loader/update protocol and backup
+flow described above. Simulator checks are not validation on a physical pedal; until the exact package is tested on the
+target hardware and its recovery path, the package must not be described as physically validated or universally safe.
+
 Two things a pedal taught, which the checks have now: Chromium closes a MIDI port in a later task and
 drops what arrives meanwhile, so `app/installer/webmidi.js` gives each port one link at a time and
 waits for the closing; and the pedal's console can miss the first command after its port is opened, so
