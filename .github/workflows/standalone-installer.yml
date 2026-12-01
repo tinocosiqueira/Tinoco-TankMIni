@@ -4,6 +4,9 @@ name: Build standalone HyperRig-derived TANK-MINI installer
 # It builds the firmware/loader from source, packages the installer-only Electron app, and runs simulator checks.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - manus/hyperrig-tank-mini-custom
 
 permissions:
   contents: read
