@@ -135,10 +135,15 @@ python -B tools/make_screenshots.py --bundle build/release-parts/editor --progra
 
 ## On GitHub
 
-**Actions > Build release artifacts > Run workflow**, on `manus/hyperrig-tank-mini-custom`, with version `0.9.1`. The files are
-in the run. The checks run there too, on what the run built, and nothing of them is reused: the
-firmware's, the loader's and the tests on Ubuntu (job `checks`), the page check and the program's on
-Windows with its Microsoft Edge (job `checks-program`); their logs are in the run. `check_mini_boot.py`
-needs M-VAVE's packages and runs here only. With **Attach the files to a draft release** they are also put into a draft, only when every check held, which
-only those who may write to the repository see; a person looks at it and publishes it. A release
-or a draft of the same version that is there already is not touched.
+The workflow is present on `manus/hyperrig-tank-mini-custom` and allows that branch, but it is not
+currently listed by GitHub Actions because the workflow file has not been added to the default
+branch. `main` was intentionally left unchanged. To dispatch this workflow from GitHub, a workflow
+must first be made available from the default branch; this requires a separate decision to change
+`main`. The branch-specific implementation notes and the missing sealed input are in
+[`TANK-MINI-CUSTOMIZACAO.md`](TANK-MINI-CUSTOMIZACAO.md).
+
+Once available, run the workflow on `manus/hyperrig-tank-mini-custom` with version `0.9.1`. The
+files and verification logs are in the run. The jobs build and check the firmware and loader on
+Ubuntu, then check the program with Microsoft Edge on Windows. With **Attach the files to a draft
+release**, a draft is created only if every check passes; a person must review and publish it. A
+release or draft of the same version that already exists is not touched.

@@ -1,6 +1,6 @@
 name: Build release artifacts
 
-# Builds a release of HyperRig for the TANK-MINI from a commit of main: firmware and loader from source, editor, desktop program.
+# Builds a release of HyperRig for the TANK-MINI from the selected ref: firmware and loader from source, editor, desktop program.
 # Started by hand only. It never publishes: at most it prepares a draft release, for a person to look at and publish, and only
 # when every check of the release ran here and held (jobs checks and checks-program).
 # docs/RELEASE_BUILD.md
