@@ -37,6 +37,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python tools/build_product_release.py fetch --no-electron --no-editor-base
+      - name: Install the pinned toolchain's x86-64 compatibility runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes qemu-user-static
+      - name: Repoint compiler wrappers to this runner's workspace
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          bindir = Path('tools/vendor/jieli-linux-toolchains-20260730.1/pi32v2/bin').resolve()
+          for name in ('clang', 'ld'):
+              native = (bindir / f'{name}.native').resolve()
+              if not native.is_file():
+                  raise SystemExit(f'missing pinned toolchain binary: {native}')
+              wrapper = bindir / name
+              wrapper.write_text(
+                  '#!/bin/sh\n'
+                  f'exec env QEMU_LD_PREFIX=/usr/x86_64-linux-gnu /usr/bin/qemu-x86_64-static "{native}" "$@"\n',
+                  encoding='utf-8')
+              wrapper.chmod(0o755)
+          PY
       - name: Build product firmware area and loader from source
         run: |
           mkdir -p build/standalone-parts
