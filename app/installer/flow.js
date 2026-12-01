@@ -38,8 +38,8 @@
   const kindOf = e => e instanceof Trouble ? e.kind : e && e.code === "loader" ? REFUSALS[e.status] || "failed" : e && KINDS[e.code] || (e && e.name === "NotAllowedError" ? "busy" : "failed");
 
   class Installer {
-    constructor(env, assets, { show, log = () => {}, times = {} }) {
-      Object.assign(this, { env, assets, show, log });
+    constructor(env, assets, { show, log = () => {}, times = {}, standalone = false }) {
+      Object.assign(this, { env, assets, show, log, standalone });
       this.times = { look: 700, loader: 45000, back: 45000, settle: 400, pedal: {}, ...times };
       this.busy = false;
       this.stopped = false;
@@ -140,7 +140,7 @@
           if (s.what === "loader" && !wanted) wanted = (await this.inLoader(s.id, loader => this.noteOf(loader))).note?.job || "install";
           if (!wanted) throw new Trouble("unplugged", "nothing is connected");
           const result = await this.perform(wanted, s);
-          this.show(wanted === "save" ? V.saved({ came: result.came }) : V.done(wanted, result.version, { came: result.came, first: s.what !== "hyperrig" }));
+          this.show(wanted === "save" ? V.saved({ came: result.came }) : V.done(wanted, result.version, { came: result.came, first: s.what !== "hyperrig", standalone: this.standalone }));
         }
       } catch (e) {
         const kind = kindOf(e);

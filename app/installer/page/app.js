@@ -116,7 +116,7 @@
     let access;
     try { access = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { log("MIDI: " + e.message); show(HrViews.trouble("busy")); return; }
     const env = { midi: midiOf(access), serial, store, sha256, now: () => Date.now(), sleep: ms => new Promise(done => setTimeout(done, ms)) };
-    installer = new HrFlow.Installer(env, assets, { show, log, times: window.HYPERRIG_TIMES || {} });
+    installer = new HrFlow.Installer(env, assets, { show, log, times: window.HYPERRIG_TIMES || {}, standalone: INSTALLER_ONLY });
     await installer.watch();
   })();
 })();

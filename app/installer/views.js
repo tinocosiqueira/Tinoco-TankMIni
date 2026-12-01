@@ -39,10 +39,10 @@
     { over: "Finished", actions: [{ id: "home", label: "Done" }] });
   /* first: HyperRig did not start the job (the original firmware did, or the loader, for one that was finished later): the editor
    * then adds the presets to start with, on a pedal that has no preset. */
-  function done(job, version, { came = true, first = false } = {}) {
+  function done(job, version, { came = true, first = false, standalone = false } = {}) {
     const hint = came ? "" : " It did not come back by itself: switch it off and on.";
-    if (job === "install" || job === "upgrade") return view("done", "HyperRig is on your pedal", (first ? "Open the editor: on a pedal with no presets it adds three to start with, Clean, Crunch and Lead. Then plug in your guitar and play." : "Plug in your guitar and play.") + hint,
-      { over: "Finished", pedal: "HyperRig " + version, actions: [first ? { ...EDITOR, id: "editor-first" } : EDITOR, { id: "home", label: "Done", weight: "quiet" }] });
+    if (job === "install" || job === "upgrade") return view("done", "HyperRig is on your pedal", (!standalone && first ? "Open the editor: on a pedal with no presets it adds three to start with, Clean, Crunch and Lead. Then plug in your guitar and play." : "Plug in your guitar and play.") + hint,
+      { over: "Finished", pedal: "HyperRig " + version, actions: standalone ? [{ id: "home", label: "Done" }] : [first ? { ...EDITOR, id: "editor-first" } : EDITOR, { id: "home", label: "Done", weight: "quiet" }] });
     return view("done", "The original is back", "Your TANK-MINI is as it was, with its amp models." + hint, { over: "Finished", pedal: "Original " + version, actions: [{ id: "home", label: "Done" }] });
   }
   const resume = job => view("resume", "Let's finish the job", "The pedal was interrupted. Continue to " + (job === "restore" ? "finish restoring the original firmware." : job === "upgrade" ? "finish updating HyperRig: your presets come back with it." : "finish installing HyperRig."),
